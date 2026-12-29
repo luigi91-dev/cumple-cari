@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Expediente Cumpleaños: Nivel Final</title>
+
+  <!-- Google Fonts: Playfair Display & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       VARIABLES Y TEMA "NOCHE DE VINO"
+       ========================================================================== */
+    :root {
+      --bg-deep: #12070a;
+      --bg-card: #1d0a10;
+      --bg-card-elevated: #280e16;
+      --wine-accent: #8a1c33;
+      --wine-glow: rgba(138, 28, 51, 0.45);
+      --gold-main: #d4af37;
+      --gold-light: #f5df9c;
+      --gold-dim: rgba(212, 175, 55, 0.28);
+      --text-main: #faf3e8;
+      --text-muted: #d3bfc5;
+      --font-serif: 'Playfair Display', Georgia, serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100dvh;
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(138, 28, 51, 0.28) 0%, transparent 48%),
+        radial-gradient(circle at 85% 85%, rgba(212, 175, 55, 0.12) 0%, transparent 45%),
+        linear-gradient(160deg, #12070a 0%, #1d0a10 55%, #12070a 100%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      overflow-x: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Canvas de confeti superpuesto */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* Contenedor principal mobile-first */
+    .app-shell {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100dvh;
+      padding: 24px 18px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ==========================================================================
+       SISTEMA DE PANTALLAS Y TRANSICIONES
+       ========================================================================== */
+    .screen {
+      display: none;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+      width: 100%;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .screen.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Tarjeta principal elegante */
+    .wine-card {
+      background: linear-gradient(165deg, rgba(38, 13, 21, 0.92) 0%, rgba(22, 8, 12, 0.96) 100%);
+      border: 1px solid var(--gold-dim);
+      border-radius: var(--radius-lg);
+      padding: 30px 22px;
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.6),
+        inset 0 1px 0 rgba(245, 223, 156, 0.14);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .wine-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 15%;
+      right: 15%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold-main), transparent);
+      opacity: 0.75;
+    }
+
+    /* ==========================================================================
+       TIPOGRAFÍA E INSIGNIAS
+       ========================================================================== */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      background: rgba(212, 175, 55, 0.1);
+      color: var(--gold-light);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    h1, h2, h3 {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--text-main);
+    }
+
+    .hero-title {
+      font-size: 2rem;
+      background: linear-gradient(135deg, #fff8e7 0%, var(--gold-light) 55%, var(--gold-main) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
+    }
+
+    .hero-subtitle {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.18rem;
+      color: var(--gold-light);
+      margin-bottom: 18px;
+    }
+
+    .body-text {
+      font-size: 0.98rem;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+    }
+
+    .divider-ornament {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 18px 0;
+      color: var(--gold-main);
+      opacity: 0.7;
+      font-size: 0.85rem;
+    }
+
+    .divider-ornament::before,
+    .divider-ornament::after {
+      content: "";
+      height: 1px;
+      flex: 1;
+      background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+    }
+
+    /* ==========================================================================
+       BOTONES
+       ========================================================================== */
+    .btn {
+      width: 100%;
+      padding: 15px 20px;
+      border-radius: var(--radius-md);
+      font-family: var(--font-sans);
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      user-select: none;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #e7c868 0%, #d4af37 55%, #b58d24 100%);
+      color: #1a090e;
+      box-shadow: 0 8px 24px rgba(212, 175, 55, 0.3);
+    }
+
+    .btn-gold:hover {
+      box-shadow: 0 10px 28px rgba(212, 175, 55, 0.45);
+    }
+
+    .btn-wine {
+      background: linear-gradient(135deg, #9e223c 0%, #731529 100%);
+      color: var(--text-main);
+      border: 1px solid rgba(245, 223, 156, 0.25);
+      box-shadow: 0 8px 20px rgba(138, 28, 51, 0.35);
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--gold-light);
+      border: 1px solid var(--gold-dim);
+    }
+
+    /* ==========================================================================
+       FASE 2: MINI-QUIZ
+       ========================================================================== */
+    .progress-wrap {
+      margin-bottom: 22px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--gold-light);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 25%;
+      background: linear-gradient(90deg, var(--wine-accent), var(--gold-main), var(--gold-light));
+      border-radius: var(--radius-pill);
+      transition: width 0.4s ease;
+    }
+
+    .quiz-question {
+      font-size: 1.35rem;
+      margin-bottom: 20px;
+      color: var(--text-main);
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+    }
+
+    /* Área especial para la pregunta trampa (botón escapista) */
+    .options-list.trap-zone {
+      min-height: 235px;
+      padding-top: 8px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(212, 175, 55, 0.24);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 0.94rem;
+      line-height: 1.4;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .option-btn:hover {
+      background: rgba(138, 28, 51, 0.25);
+      border-color: var(--gold-main);
+    }
+
+    .option-letter {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(212, 175, 55, 0.16);
+      color: var(--gold-light);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .option-btn.selected-correct {
+      background: rgba(212, 175, 55, 0.2);
+      border-color: var(--gold-light);
+      box-shadow: 0 0 18px rgba(212, 175, 55, 0.25);
+    }
+
+    .option-btn.selected-wrong {
+      background: rgba(138, 28, 51, 0.35);
+      border-color: #c94a63;
+      animation: shakeWrong 0.38s ease;
+    }
+
+    /* Botón escapista */
+    .runaway-btn {
+      transition: left 0.18s cubic-bezier(0.22, 1, 0.36, 1), top 0.18s cubic-bezier(0.22, 1, 0.36, 1), transform 0.15s ease;
+      z-index: 10;
+    }
+
+    .tease-banner {
+      min-height: 24px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--gold-light);
+      text-align: center;
+      margin-bottom: 10px;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .tease-banner.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .feedback-box {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(138, 28, 51, 0.22);
+      border-left: 3px solid var(--gold-main);
+      font-size: 0.92rem;
+      color: var(--text-main);
+      display: none;
+      animation: fadeSlideUp 0.3s ease forwards;
+    }
+
+    .feedback-box.show {
+      display: block;
+    }
+
+    .feedback-box.feedback-wrong {
+      background: rgba(138, 28, 51, 0.36);
+      border-left: 3px solid #e0526b;
+      color: #ffdce3;
+      animation: shakeWrong 0.38s ease;
+    }
+
+    .feedback-box.feedback-correct {
+      background: rgba(212, 175, 55, 0.16);
+      border-left: 3px solid var(--gold-light);
+      color: #fff6dc;
+    }
+
+    .quiz-next-wrap {
+      margin-top: 16px;
+      display: none;
+    }
+
+    .quiz-next-wrap.show {
+      display: block;
+      animation: fadeSlideUp 0.3s ease forwards;
+    }
+
+    .hidden-btn {
+      display: none !important;
+    }
+
+    .reveal-btn {
+      display: inline-flex !important;
+      animation: fadeSlideUp 0.45s ease forwards;
+    }
+
+    /* ==========================================================================
+       FASE 3: GENERADOR DE MOTIVOS
+       ========================================================================== */
+    .reason-counter {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      margin-bottom: 14px;
+    }
+
+    .reason-stage {
+      min-height: 170px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 18px;
+      margin-bottom: 22px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(145deg, rgba(138, 28, 51, 0.18), rgba(212, 175, 55, 0.08));
+      border: 1px solid rgba(212, 175, 55, 0.42);
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.35);
+      text-align: center;
+      position: relative;
+    }
+
+    .reason-text {
+      font-family: var(--font-serif);
+      font-size: 1.2rem;
+      font-style: italic;
+      color: #fff6e9;
+      line-height: 1.5;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .reason-text.fade-out {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    .stack-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* ==========================================================================
+       FASE 4: CIERRE DESBLOQUEABLE (SOBRE + CARTA + VALE)
+       ========================================================================== */
+    .envelope-box {
+      text-align: center;
+      padding: 20px 8px;
+    }
+
+    .envelope-icon {
+      font-size: 3.6rem;
+      margin-bottom: 14px;
+      display: inline-block;
+      animation: floatPulse 2.4s ease-in-out infinite;
+    }
+
+    .final-reveal {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+      animation: fadeSlideUp 0.55s ease forwards;
+    }
+
+    .final-reveal.show {
+      display: flex;
+    }
+
+    .letter-card {
+      background: linear-gradient(170deg, rgba(44, 15, 24, 0.95), rgba(22, 8, 12, 0.98));
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: var(--radius-lg);
+      padding: 26px 20px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .letter-card p {
+      font-size: 0.97rem;
+      color: #f4e8ec;
+      margin-bottom: 14px;
+      line-height: 1.65;
+    }
+
+    .letter-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .letter-signature {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.1rem;
+      color: var(--gold-light);
+      margin-top: 16px;
+      text-align: right;
+    }
+
+    /* Vale Dorado */
+    .golden-ticket {
+      background: linear-gradient(135deg, #2b180b 0%, #3b220d 50%, #241308 100%);
+      border: 2px dashed var(--gold-main);
+      border-radius: var(--radius-lg);
+      padding: 22px 18px;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 12px 32px rgba(212, 175, 55, 0.18);
+    }
+
+    .ticket-header {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: var(--gold-light);
+      margin-bottom: 10px;
+    }
+
+    .ticket-main {
+      font-family: var(--font-serif);
+      font-size: 1.28rem;
+      color: #fff8e6;
+      margin-bottom: 10px;
+      line-height: 1.35;
+    }
+
+    .ticket-footer {
+      font-size: 0.8rem;
+      color: var(--gold-light);
+      opacity: 0.85;
+      margin-bottom: 18px;
+      letter-spacing: 0.04em;
+    }
+
+    .btn-redeemed {
+      background: rgba(212, 175, 55, 0.16);
+      border: 1px solid var(--gold-light);
+      color: var(--gold-light);
+      font-size: 0.9rem;
+      line-height: 1.35;
+      padding: 14px 16px;
+    }
+
+    /* ==========================================================================
+       ANIMACIONES
+       ========================================================================== */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes floatPulse {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-6px) scale(1.05); }
+    }
+
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .text-center {
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <!-- Canvas para el confeti festivo -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <main class="app-shell">
+    <!-- ======================================================================
+         PANTALLA 1: PORTADA
+         ====================================================================== -->
+    <section id="screen-cover" class="screen active visible">
+      <div class="wine-card text-center">
+        <div class="badge">✨ Edición Especial ✨</div>
+        <h1 class="hero-title">Expediente Cumpleaños: Nivel Final</h1>
+        <p class="hero-subtitle">Para Mi Cari 🍷✨</p>
+
+        <div class="divider-ornament">🍷</div>
+
+        <p class="body-text">
+          Superaste la gincana de detective… pero todavía queda el último nivel antes de brindar esta tarde.
+        </p>
+
+        <button id="btn-start" class="btn btn-gold" type="button">
+          Abrir Expediente
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PANTALLA 2: MINI-QUIZ INTERACTIVO
+         ====================================================================== -->
+    <section id="screen-quiz" class="screen">
+      <div class="wine-card">
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span>Prueba de Pareja</span>
+            <span id="quiz-step-label">Pregunta 1 de 4</span>
+          </div>
+          <div class="progress-track">
+            <div id="quiz-progress-fill" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <h2 id="quiz-question" class="quiz-question"></h2>
+        <div id="tease-banner" class="tease-banner"></div>
+        <div id="quiz-options" class="options-list"></div>
+
+        <div id="quiz-feedback" class="feedback-box"></div>
+
+        <div id="quiz-next-wrap" class="quiz-next-wrap">
+          <button id="btn-quiz-next" class="btn btn-gold" type="button">
+            Siguiente pregunta →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PANTALLA 3: GENERADOR "¿POR QUÉ TE QUIERO (Y TE AGUANTO)?"
+         ====================================================================== -->
+    <section id="screen-reasons" class="screen">
+      <div class="wine-card text-center">
+        <div class="badge">💛 Archivo Confidencial</div>
+        <h2 style="font-size: 1.55rem; margin-bottom: 10px;">
+          ¿Por qué te quiero (y te aguanto)?
+        </h2>
+        <span id="reason-counter" class="reason-counter">Motivo 1 de 6</span>
+
+        <div class="reason-stage">
+          <p id="reason-text" class="reason-text"></p>
+        </div>
+
+        <div class="stack-buttons">
+          <button id="btn-next-reason" class="btn btn-wine" type="button">
+            Siguiente motivo →
+          </button>
+          <button id="btn-go-final" class="btn btn-gold hidden-btn" type="button">
+            Ir al último detalle 🎁
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PANTALLA 4: CIERRE DESBLOQUEABLE (CARTA + VALE DORADO)
+         ====================================================================== -->
+    <section id="screen-final" class="screen">
+      <!-- Estado inicial: Sobre cerrado -->
+      <div id="envelope-gate" class="wine-card envelope-box">
+        <div class="badge">🍷 Caso Cerrado</div>
+        <div class="envelope-icon">💌</div>
+        <h2 style="font-size: 1.6rem; margin-bottom: 12px;">
+          ¡Último nivel completado!
+        </h2>
+        <p class="body-text" style="margin-bottom: 24px;">
+          Has demostrado ser el mejor detective (y el cumpleañero más listo). Toca abajo para desbloquear tu carta y un detalle extra.
+        </p>
+        <button id="btn-open-final" class="btn btn-gold" type="button">
+          Abrir último detalle ✨
+        </button>
+      </div>
+
+      <!-- Estado desbloqueado: Carta + Vale Dorado -->
+      <div id="final-reveal" class="final-reveal">
+        <article class="letter-card">
+          <div class="badge" style="margin-bottom: 14px;">✨ Para ti, hoy y siempre</div>
+          <p>
+            Mi Cari,<br /><br />
+            Te deseo lo mejor hoy y siempre. Cada día se celebra y se disfruta por el simple hecho de estar vivo, y a tu lado cada día es una aventura: buena o mala, siempre suma y aprendemos juntos.
+          </p>
+          <p>
+            Celebro hoy tu día como cada día a mi lado. Junto con Federica, te amo mucho y hoy la estrella eres tú.
+          </p>
+          <p>
+            <strong>¡Feliz cumpleaños, Mi Pollito!</strong>
+          </p>
+          <div class="letter-signature">
+            Con todo mi amor,<br />
+            Tu cari
+          </div>
+        </article>
+
+        <div class="golden-ticket">
+          <div class="ticket-header">★ VALE DORADO DE CUMPLEAÑOS ★</div>
+          <div class="ticket-main">
+            Válido para que Luis haga todo lo que le pidas
+          </div>
+          <div class="ticket-footer">
+            Válido hasta las 23:59 del 29/12
+          </div>
+          <button id="btn-redeem" class="btn btn-gold" type="button">
+            Canjear ahora 🥂
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* ========================================================================
+       DATOS DEL QUIZ Y MOTIVOS
+       ======================================================================== */
+    const QUIZ_DATA = [
+      {
+        question: "¿Quién manda de verdad en esta casa?",
+        options: [
+          {
+            letter: "A",
+            text: "Tú (aunque te guste creerlo).",
+            correct: false,
+            feedback: "¡Jaja! Qué inocente... inténtalo de nuevo."
+          },
+          {
+            letter: "B",
+            text: "Yo (ni de broma).",
+            correct: false,
+            feedback: "Ojalá, pero ambos sabemos que no. Prueba otra vez."
+          },
+          {
+            letter: "C",
+            text: "Federica, y nosotros solo pagamos el alquiler.",
+            correct: true,
+            feedback: "¡Exacto! Ella manda y nosotros obedecemos. 🐾"
+          }
+        ]
+      },
+      {
+        question: "Un domingo cualquiera a las 8:30 de la mañana, el panorama oficial es:",
+        options: [
+          {
+            letter: "A",
+            text: "Tú ya despierto, activo y organizando el día; yo en modo hibernación profunda.",
+            correct: true,
+            feedback: "¡Clavado! Tú ya has hecho media mañana y yo sigo en otro planeta. ☀️😴"
+          },
+          {
+            letter: "B",
+            text: "Los dos durmiendo hasta las 12 (ciencia ficción).",
+            correct: false,
+            feedback: "Eso no ha pasado ni en un universo paralelo. Intenta de nuevo."
+          },
+          {
+            letter: "C",
+            text: "Un desayuno tranquilo sin hacer ni un ruido para no despertarme.",
+            correct: false,
+            feedback: "Casi, pero le falta un detalle clave de la realidad... prueba otra opción."
+          }
+        ]
+      },
+      {
+        question: "¿Cuál es tu superpoder indiscutible en la convivencia?",
+        options: [
+          {
+            letter: "A",
+            text: "Mantener la casa en orden sin perder la paciencia.",
+            correct: false,
+            feedback: "Es un gran poder, pero hoy buscamos el superpoder definitivo. ¡Prueba otra!"
+          },
+          {
+            letter: "B",
+            text: "Detectar un ruido a 3 kilómetros mientras duermes.",
+            correct: false,
+            feedback: "Tu oído biónico impresiona, pero no es la respuesta ganadora de hoy."
+          },
+          {
+            letter: "C",
+            text: "Encontrar siempre la excusa perfecta para abrir una buena botella de vino.",
+            correct: true,
+            feedback: "¡Bingo! Y ahora con abridor eléctrico ya no habrá quien te pare. 🍷✨"
+          }
+        ]
+      },
+      {
+        question: "¿A quién amas más en este mundo?",
+        isTrap: true,
+        options: [
+          {
+            letter: "A",
+            text: "A Federica 🐾",
+            runaway: true
+          },
+          {
+            letter: "B",
+            text: "A mí (Tu Cari) ❤️",
+            correct: true,
+            feedback: "¡Así me gusta! Respuesta 100% aprobada (sin nada de presión 😉)."
+          },
+          {
+            letter: "C",
+            text: "Al abridor eléctrico de vino 🍷",
+            correct: false,
+            feedback: "El abridor mola mucho, pero no te da besos. ¡Inténtalo otra vez!"
+          }
+        ]
+      }
+    ];
+
+    const TEASE_MESSAGES = [
+      "¡Ey, que esa no vale! 🐾",
+      "¡Quieto! 😏",
+      "Piénsalo bien, Mi Pollito…",
+      "Ese botón no coopera 😜",
+      "¡Ni lo intentes! 😂",
+      "Pista: empieza por L… ❤️"
+    ];
+
+    const REASONS = [
+      "«Porque mantienes el orden en casa cuando yo sería capaz de perder hasta el móvil teniéndolo en la mano.»",
+      "«Porque madrugas como si fueras a abrir la panadería, pero aun así me dejas dormir sin hacer ruido.»",
+      "«Porque contigo cualquier plan normal —desde un viaje hasta una copa de vino en el sofá— se convierte en el mejor plan.»",
+      "«Porque aguantas mis locuras, mis proyectos y mis bromas con esa paciencia infinita.»",
+      "«Porque Federica te adora, y ella tiene muy buen criterio.»",
+      "«Porque haces que cada año juntos sea todavía mejor que el anterior.»"
+    ];
+
+    /* ========================================================================
+       NAVEGACIÓN ENTRE PANTALLAS
+       ======================================================================== */
+    function showScreen(screenId) {
+      const screens = document.querySelectorAll(".screen");
+      screens.forEach((sc) => {
+        sc.classList.remove("visible");
+        setTimeout(() => {
+          if (!sc.classList.contains("visible")) {
+            sc.classList.remove("active");
+          }
+        }, 250);
+      });
+
+      const target = document.getElementById(screenId);
+      setTimeout(() => {
+        target.classList.add("active");
+        requestAnimationFrame(() => {
+          target.classList.add("visible");
+        });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }, 260);
+    }
+
+    /* ========================================================================
+       LÓGICA DEL MINI-QUIZ
+       ======================================================================== */
+    let currentQuizIndex = 0;
+    let teaseIndex = 0;
+
+    const quizStepLabel = document.getElementById("quiz-step-label");
+    const quizProgressFill = document.getElementById("quiz-progress-fill");
+    const quizQuestionEl = document.getElementById("quiz-question");
+    const quizOptionsEl = document.getElementById("quiz-options");
+    const teaseBannerEl = document.getElementById("tease-banner");
+    const quizFeedbackEl = document.getElementById("quiz-feedback");
+    const quizNextWrap = document.getElementById("quiz-next-wrap");
+    const btnQuizNext = document.getElementById("btn-quiz-next");
+
+    function renderQuestion() {
+      const q = QUIZ_DATA[currentQuizIndex];
+      quizStepLabel.textContent = `Pregunta ${currentQuizIndex + 1} de ${QUIZ_DATA.length}`;
+      quizProgressFill.style.width = `${((currentQuizIndex + 1) / QUIZ_DATA.length) * 100}%`;
+      quizQuestionEl.textContent = q.question;
+
+      // Reset UI
+      quizOptionsEl.innerHTML = "";
+      quizOptionsEl.classList.toggle("trap-zone", Boolean(q.isTrap));
+      quizFeedbackEl.classList.remove("show", "feedback-wrong", "feedback-correct");
+      quizFeedbackEl.textContent = "";
+      quizNextWrap.classList.remove("show");
+      teaseBannerEl.classList.remove("show");
+      teaseBannerEl.textContent = "";
+
+      q.options.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.innerHTML = `<span class="option-letter">${opt.letter}</span><span>${opt.text}</span>`;
+
+        if (opt.runaway) {
+          btn.classList.add("runaway-btn");
+          const dodge = (e) => {
+            if (e) {
+              e.preventDefault();
+              e.stopPropagation();
+            }
+            moveRunawayButton(btn);
+          };
+          btn.addEventListener("mouseenter", dodge);
+          btn.addEventListener("touchstart", dodge, { passive: false });
+          btn.addEventListener("click", dodge);
+        } else {
+          btn.addEventListener("click", () => handleOptionSelect(btn, opt));
+        }
+
+        quizOptionsEl.appendChild(btn);
+      });
+
+      btnQuizNext.textContent =
+        currentQuizIndex === QUIZ_DATA.length - 1
+          ? "Continuar al siguiente archivo →"
+          : "Siguiente pregunta →";
+    }
+
+    function moveRunawayButton(btn) {
+      // Convertir el botón a posición absoluta dentro de .options-list si aún no lo está
+      const containerRect = quizOptionsEl.getBoundingClientRect();
+      const btnRect = btn.getBoundingClientRect();
+
+      btn.style.position = "absolute";
+      btn.style.width = "auto";
+      btn.style.minWidth = "180px";
+      btn.style.maxWidth = "85%";
+
+      const maxX = Math.max(10, containerRect.width - Math.min(btnRect.width, containerRect.width * 0.85) - 6);
+      const maxY = Math.max(10, containerRect.height - btnRect.height - 6);
+
+      const randomX = Math.floor(Math.random() * maxX);
+      const randomY = Math.floor(Math.random() * maxY);
+
+      btn.style.left = `${randomX}px`;
+      btn.style.top = `${randomY}px`;
+
+      teaseBannerEl.textContent = TEASE_MESSAGES[teaseIndex % TEASE_MESSAGES.length];
+      teaseBannerEl.classList.add("show");
+      teaseIndex++;
+    }
+
+    function handleOptionSelect(clickedBtn, opt) {
+      const allBtns = quizOptionsEl.querySelectorAll(".option-btn");
+      allBtns.forEach((b) => {
+        b.classList.remove("selected-correct", "selected-wrong");
+      });
+
+      // Reiniciar animación de feedback
+      quizFeedbackEl.classList.remove("show", "feedback-wrong", "feedback-correct");
+      void quizFeedbackEl.offsetWidth;
+
+      quizFeedbackEl.textContent = opt.feedback;
+
+      if (opt.correct) {
+        clickedBtn.classList.add("selected-correct");
+        quizFeedbackEl.classList.add("show", "feedback-correct");
+        quizNextWrap.classList.add("show");
+      } else {
+        clickedBtn.classList.add("selected-wrong");
+        quizFeedbackEl.classList.add("show", "feedback-wrong");
+        quizNextWrap.classList.remove("show");
+      }
+    }
+
+    btnQuizNext.addEventListener("click", () => {
+      if (currentQuizIndex < QUIZ_DATA.length - 1) {
+        currentQuizIndex++;
+        renderQuestion();
+      } else {
+        showScreen("screen-reasons");
+      }
+    });
+
+    /* ========================================================================
+       LÓGICA DEL GENERADOR DE MOTIVOS
+       ======================================================================== */
+    let currentReasonIndex = 0;
+    const reasonCounterEl = document.getElementById("reason-counter");
+    const reasonTextEl = document.getElementById("reason-text");
+    const btnNextReason = document.getElementById("btn-next-reason");
+    const btnGoFinal = document.getElementById("btn-go-final");
+
+    function updateReasonButtons() {
+      const isLastReason = currentReasonIndex === REASONS.length - 1;
+      if (isLastReason) {
+        btnNextReason.classList.add("hidden-btn");
+        btnGoFinal.classList.remove("hidden-btn");
+        btnGoFinal.classList.add("reveal-btn");
+      } else {
+        btnNextReason.classList.remove("hidden-btn");
+        btnGoFinal.classList.add("hidden-btn");
+        btnGoFinal.classList.remove("reveal-btn");
+      }
+    }
+
+    function renderReason(animate = false) {
+      if (animate) {
+        reasonTextEl.classList.add("fade-out");
+        setTimeout(() => {
+          reasonCounterEl.textContent = `Motivo ${currentReasonIndex + 1} de ${REASONS.length}`;
+          reasonTextEl.textContent = REASONS[currentReasonIndex];
+          reasonTextEl.classList.remove("fade-out");
+          updateReasonButtons();
+        }, 220);
+      } else {
+        reasonCounterEl.textContent = `Motivo ${currentReasonIndex + 1} de ${REASONS.length}`;
+        reasonTextEl.textContent = REASONS[currentReasonIndex];
+        updateReasonButtons();
+      }
+    }
+
+    btnNextReason.addEventListener("click", () => {
+      if (currentReasonIndex < REASONS.length - 1) {
+        currentReasonIndex++;
+        renderReason(true);
+      }
+    });
+
+    btnGoFinal.addEventListener("click", () => {
+      showScreen("screen-final");
+    });
+
+    /* ========================================================================
+       LÓGICA DEL CIERRE DESBLOQUEABLE Y VALE DORADO
+       ======================================================================== */
+    const envelopeGate = document.getElementById("envelope-gate");
+    const finalReveal = document.getElementById("final-reveal");
+    const btnOpenFinal = document.getElementById("btn-open-final");
+    const btnRedeem = document.getElementById("btn-redeem");
+
+    btnOpenFinal.addEventListener("click", () => {
+      envelopeGate.style.display = "none";
+      finalReveal.classList.add("show");
+      launchConfetti(140);
+    });
+
+    btnRedeem.addEventListener("click", () => {
+      launchConfetti(160);
+      btnRedeem.classList.remove("btn-gold");
+      btnRedeem.classList.add("btn-redeemed");
+      btnRedeem.textContent = "¡Canjeado! Haz captura y mándamela por WhatsApp 😉";
+    });
+
+    /* ========================================================================
+       MOTOR DE CONFETI EN CANVAS (DORADO, BURDEOS Y BLANCO)
+       ======================================================================== */
+    const canvas = document.getElementById("confetti-canvas");
+    const ctx = canvas.getContext("2d");
+    let confettiParticles = [];
+    let confettiAnimating = false;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function launchConfetti(count = 120) {
+      const colors = ["#d4af37", "#f5df9c", "#8a1c33", "#c93855", "#ffffff"];
+      for (let i = 0; i < count; i++) {
+        confettiParticles.push({
+          x: Math.random() * canvas.width,
+          y: -15 - Math.random() * canvas.height * 0.35,
+          w: 6 + Math.random() * 6,
+          h: 4 + Math.random() * 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vx: (Math.random() - 0.5) * 3.5,
+          vy: 2.5 + Math.random() * 4.2,
+          angle: Math.random() * 360,
+          spin: (Math.random() - 0.5) * 10,
+          opacity: 1
+        });
+      }
+      if (!confettiAnimating) {
+        confettiAnimating = true;
+        animateConfetti();
+      }
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      confettiParticles.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.angle += p.spin;
+        if (p.y > canvas.height * 0.78) {
+          p.opacity -= 0.02;
+        }
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.angle * Math.PI) / 180);
+        ctx.globalAlpha = Math.max(0, p.opacity);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+
+      confettiParticles = confettiParticles.filter(
+        (p) => p.y < canvas.height + 30 && p.opacity > 0
+      );
+
+      if (confettiParticles.length > 0) {
+        requestAnimationFrame(animateConfetti);
+      } else {
+        confettiAnimating = false;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    /* ========================================================================
+       INICIALIZACIÓN
+       ======================================================================== */
+    document.getElementById("btn-start").addEventListener("click", () => {
+      currentQuizIndex = 0;
+      renderQuestion();
+      showScreen("screen-quiz");
+    });
+
+    // Preparar el primer motivo desde el inicio
+    renderReason(false);
+  </script>
+</body>
+</html>
